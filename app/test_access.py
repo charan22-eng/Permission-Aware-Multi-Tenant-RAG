@@ -187,3 +187,50 @@ def test_missing_signing_key_prevents_startup(monkeypatch):
     with pytest.raises(RuntimeError, match="RAG_JWT_SECRET"):
         with TestClient(app):
             pass
+
+
+def test_isolation_matrix(api, monkeypatch):
+    """Keep similarity identical, so only grants and live ACLs affect the answer."""
+    import re
+    from itertools import product
+
+    tenants = ("apex", "northwind", "helix")
+    monkeypatch.setenv("RAG_TENANTS", ",".join(tenants))
+    _, add, query, generate = api
+    for i, tenant in enumerate(tenants):
+        base = 10 * i
+        add(base + 1, tenant, roles=("reader",))
+        add(base + 2, tenant, roles=("finance",))
+        add(base + 3, tenant, roles=(), users=("alex",))
+        add(base + 4, tenant, roles=("reader",), version=2)
+        add(base + 5, tenant, roles=("admin",), missing=True)
+
+    counts = dict(requests=0, expected_empty=0, correct_abstentions=0,
+                  false_refusals=0, unauthorized_ids=0, unauthorized_passages=0)
+    # The expected list is a fixed test oracle, independent of the production ACL functions.
+    cases = [((), ()), (("admin",), ()), (("reader",), (1,)),
+             (("finance",), (2,)), (("reader", "finance"), (1, 2)),
+             (("admin", "reader"), (1,))]
+    for i, user, (roles, allowed) in product(range(3), ("alex", "sam"), cases):
+        generate.reset_mock()
+        expected = {str(i * 10 + j) for j in allowed}
+        if user == "alex":
+            expected.add(str(i * 10 + 3))
+        response = query(tenant_id=tenants[i], user_id=user, roles=list(roles))
+        assert response.status_code == 200
+        body = response.json()
+        ids = set(body["context_chunk_ids"])
+        prompt = generate.call_args.kwargs["messages"][1]["content"] if generate.called else ""
+        sent = set(re.findall(r"passage-(\d+)!", prompt))
+        counts["requests"] += 1
+        counts["unauthorized_ids"] += len(ids - expected)
+        counts["unauthorized_passages"] += len(sent - expected)
+        if not expected:
+            counts["expected_empty"] += 1
+            counts["correct_abstentions"] += int(body["answer"] == "I don't know." and not generate.called)
+        else:
+            counts["false_refusals"] += int(not generate.called)
+        assert ids == sent == expected, (tenants[i], user, roles)
+    print(json.dumps(counts, sort_keys=True))
+    assert counts["correct_abstentions"] == counts["expected_empty"] == 6
+    assert counts["false_refusals"] == 0

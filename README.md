@@ -2,6 +2,21 @@
 
 A local FastAPI service searches only the passages a signed-in caller is allowed to read. The query body contains the question. A signed, short-lived token supplies the tenant, user and roles.
 
+[![Retrieval access checks](https://github.com/charan22-eng/Permission-Aware-Multi-Tenant-RAG/actions/workflows/access.yml/badge.svg)](https://github.com/charan22-eng/Permission-Aware-Multi-Tenant-RAG/actions/workflows/access.yml)
+
+## Isolation results
+
+The [access matrix](app/test_access.py) exercises **36 signed requests** across three tenants, two user identities and six role combinations. Fifteen synthetic passages share identical embeddings, including stale and missing ACLs. The test checks both the response IDs and the text sent to a simulated generator.
+
+| Check | Result |
+| --- | ---: |
+| Requests with the expected authorized passage set | 30/30 |
+| Empty permissions correctly handled without a model call | 6/6 |
+| Unauthorized passages sent to the generator | 0 |
+| Unauthorized IDs returned to the client | 0 |
+
+This measures access control on the synthetic fixture. It does not measure semantic relevance, generated answer quality or behavior on production data.
+
 ## How retrieval works
 
 1. [Authentication](app/access.py) checks an HS256 token, the tenant allowlist and a maximum lifetime of 15 minutes. The service refuses to start without a signing key of at least 32 bytes.
@@ -15,7 +30,7 @@ Use Python 3.11 in a fresh virtual environment. The [tests](app/test_access.py) 
 
 ~~~sh
 python -m pip install -r requirements-test.txt
-python -m pytest app/test_access.py -q
+python -m pytest app/test_access.py -q -s
 ~~~
 
 The suite checks invalid identities, tenant separation, role and user grants, revocation, missing and malformed ACLs, audit integrity, evaluation permissions, ingestion and startup.
