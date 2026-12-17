@@ -5,13 +5,12 @@ import os
 import math
 import re
 from openai import OpenAI
-import urllib3
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-API_PORT = os.getenv("API_PORT", "8001")
+
+API_PORT = os.getenv("API_PORT", "8000")
 API_URL = os.getenv("API_URL", f"http://localhost:{API_PORT}/query")
 HEALTH_URL = os.getenv("HEALTH_URL", f"http://localhost:{API_PORT}/health")
-EVAL_DATA_PATH = "eval/questions.jsonl"
+EVAL_DATA_PATH = os.getenv("EVAL_DATA_PATH", "eval/questions_v2.jsonl")
 RESULTS_PATH = "eval/results.csv"
 
 llm_judge = OpenAI(
@@ -64,15 +63,10 @@ def deterministic_key_fact_check(question: str, ground_truth: str, answer: str):
             cap_pass = 0
             break
             
-    # 2. Every number in Answer must appear in Reference or Question
+    # Require new reference numbers and reject unsupported numbers.
     ans_nums, _ = extract_key_facts(answer)
     allowed_nums = gt_nums.union(q_nums)
-    num_pass = 1
-    for n in ans_nums:
-        if n not in allowed_nums:
-            num_pass = 0
-            break
-            
+    num_pass = int((gt_nums - q_nums) <= ans_nums <= allowed_nums)
     return num_pass, cap_pass
 
 def evaluate_correctness(model_name: str, question: str, ground_truth: str, answer: str) -> int:
@@ -99,7 +93,7 @@ Respond with ONLY "1" if correct, or "0" if incorrect."""
             extra_body={"options": {"num_ctx": 2048}}
         )
         result = response.choices[0].message.content.strip()
-        if "1" in result:
+        if result == "1":
             return 1
         return 0
     except Exception as e:
@@ -107,6 +101,8 @@ Respond with ONLY "1" if correct, or "0" if incorrect."""
         return 0
 
 def run_evaluation():
+    token = os.environ["RAG_EVAL_TOKEN"]
+    corpus_version = int(os.getenv("CORPUS_VERSION", "2"))
     questions = []
     ground_truths = []
     source_chunk_ids = []
@@ -134,16 +130,20 @@ def run_evaluation():
                 h_resp = requests.get(HEALTH_URL, timeout=5)
                 h_resp.raise_for_status()
                 h_data = h_resp.json()
-                if h_data.get("project") != "Permission-Aware Multi-Tenant RAG" or h_data.get("corpus_version") != 1:
+                if h_data.get("project") != "Permission-Aware Multi-Tenant RAG" or h_data.get("corpus_version") != corpus_version:
                     print(f"Error: Invalid API fingerprint: {h_data}")
                     raise Exception("Invalid fingerprint")
                 
-                resp = requests.post(API_URL, json={"query": q, "k": 10}, timeout=30)
+                resp = requests.post(API_URL, headers={"Authorization": f"Bearer {token}"}, allow_redirects=False, json={"query": q, "k": 10}, timeout=55)
+                if resp.status_code in (401, 403):
+                    raise PermissionError("Refresh RAG_EVAL_TOKEN and check EVAL_MODE")
                 resp.raise_for_status()
                 res_json = resp.json()
                 ans = res_json.get("answer", "")
                 citations = res_json.get("eval_chunk_ids", [])
                 break
+            except PermissionError:
+                raise
             except Exception as e:
                 if attempt == 2:
                     print(f"Error on question {i}: {e}")
@@ -253,7 +253,7 @@ def run_evaluation():
     metadata_generator = "llama3.1"
     metadata_embedding = "all-MiniLM-L6-v2"
     metadata_chunking = "2000/200"
-    metadata_corpus_version = 1
+    metadata_corpus_version = corpus_version
     
     data_dict = {
         "question": questions,

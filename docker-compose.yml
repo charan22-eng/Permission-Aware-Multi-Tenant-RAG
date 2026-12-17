@@ -1,22 +1,18 @@
-version: '3.8'
-
 services:
-  qdrant:
-    image: qdrant/qdrant:latest
-    ports:
-      - "6333:6333"
-      - "6334:6334"
-    volumes:
-      - ./qdrant_storage:/qdrant/storage
-
   api:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
-      - .:/app
+      - retrieval-data:/data
     environment:
-      - QDRANT_URL=http://qdrant:6333
+      RAG_JWT_SECRET: ${RAG_JWT_SECRET:?Set a random signing key before starting}
+      QDRANT_PATH: /data/qdrant
+      SQLITE_DB_PATH: /data/access.sqlite
+      EVAL_MODE: ${EVAL_MODE:-false}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
-    depends_on:
-      - qdrant
+volumes:
+  retrieval-data:

@@ -7,7 +7,6 @@ DB_PATH = os.getenv("SQLITE_DB_PATH", "audit_log.db")
 def init_db():
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        # Phase 2 will add tenant_id, user_id, and second_layer_filter_caught flag to this schema
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS requests (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,6 +29,14 @@ def init_db():
                 acl_version INTEGER NOT NULL
             )
         ''')
+        conn.execute("""CREATE TABLE IF NOT EXISTS retrieval_audit (
+            request_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, user_id TEXT NOT NULL,
+            authorized_ids TEXT NOT NULL, dropped_count INTEGER NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
+        for action in ("UPDATE", "DELETE"):
+            conn.execute(f"""CREATE TRIGGER IF NOT EXISTS audit_no_{action}
+                       BEFORE {action} ON retrieval_audit BEGIN
+                       SELECT RAISE(ABORT, 'Append only'); END""")
         conn.commit()
 
 @contextmanager
@@ -48,5 +55,3 @@ def log_request(request_id: str, query: str, retrieved_chunk_ids: list, answer: 
             VALUES (?, ?, ?, ?, ?, ?)
         ''', (request_id, query, ",".join(retrieved_chunk_ids), answer, model, latency_ms))
         conn.commit()
-
-init_db()

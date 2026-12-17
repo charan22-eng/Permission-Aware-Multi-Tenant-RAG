@@ -1,40 +1,80 @@
-# Permission-Aware Multi-Tenant RAG
+# Permission-aware multi-tenant RAG
 
-This project investigates how to evaluate answers from a document search system before adding tenant permissions. The current [FastAPI service](app/main.py) implements a **single-corpus baseline**. It accepts a question and a result count. Tenant identity and permission filters are still planned. Use synthetic documents only.
+A local FastAPI service searches only the passages a signed-in caller is allowed to read. The query body contains the question. A signed, short-lived token supplies the tenant, user and roles.
 
-## How a question moves through the system
+## How retrieval works
 
-1. [Ingestion](scripts/ingest.py) splits the seed documents, encodes passages with MiniLM and saves 384-dimensional vectors in local Qdrant storage.
-2. `POST /query` retrieves up to ten passages by cosine similarity. At most five go to the model.
-3. Ollama runs Llama 3.1 with instructions to cite a passage or abstain. The response separates the IDs provided to the model from those retrieved for evaluation.
-4. [SQLite](app/db.py) records the question, retrieved IDs, answer, model and latency. Inspect these records to distinguish retrieval misses from unsupported answers.
+1. [Authentication](app/access.py) checks an HS256 token, the tenant allowlist and a maximum lifetime of 15 minutes. The service refuses to start without a signing key of at least 32 bytes.
+2. Qdrant filters by tenant **and** an explicit role or user grant before ranking. No role has a blanket bypass. Even a public document needs a grant.
+3. SQLite supplies the authoritative ACL. Missing documents, mismatched tenants, stale versions and revoked grants are excluded before [prompt construction](app/main.py). An empty result returns “I don't know.” without calling the generator.
+4. At most five approved passages go to Llama 3.1. The response lists their IDs. An append-only SQLite retrieval log records caller IDs, authorized candidate IDs and the number dropped. It excludes the question and answer. The database owner remains trusted.
 
-## Run the baseline locally
+## Reproduce the access checks
 
-Use a fresh Python 3.11 environment from the repository root. Start Ollama locally on port 11434. The initial setup downloads model weights. The ingestion script imports a text splitter separately from the requirements file.
+Use Python 3.11 in a fresh virtual environment. The [tests](app/test_access.py) use real embedded Qdrant and temporary SQLite databases with simulated embeddings and generation. They need no model weights or network services after installation.
 
-```sh
-python -m pip install -r requirements.txt langchain-text-splitters
+~~~sh
+python -m pip install -r requirements-test.txt
+python -m pytest app/test_access.py -q
+~~~
+
+The suite checks invalid identities, tenant separation, role and user grants, revocation, missing and malformed ACLs, audit integrity, evaluation permissions, ingestion and startup.
+
+## Local demo
+
+Install [the full dependencies](requirements.txt) and start Ollama on port 11434. Run these commands in Bash from the repository root. Keep the signing key local. Use a fresh demo directory for the index and database if you have existing data.
+
+~~~sh
+python -m pip install -r requirements.txt
 ollama pull llama3.1
+export RAG_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+export QDRANT_PATH=qdrant_storage/demo
+export SQLITE_DB_PATH=demo.sqlite
 python scripts/ingest.py
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
+export TOKEN="$(python -m app.dev_token apex alex reader)"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+SERVER_PID=$!
+~~~
 
-Wait for ingestion to finish before starting the API. Both processes open the same embedded Qdrant directory. Open [the API docs](http://localhost:8000/docs), check `GET /health`, then try this request in `POST /query`.
+Once the server starts, use the same shell to query the bundled synthetic corpus.
 
-```json
-{"query": "Who founded the company in 2010?", "k": 8}
-```
+~~~sh
+curl -sS http://127.0.0.1:8000/query -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -d '{"query":"Who founded the company in 2010?"}'
+~~~
 
-Compare the answer and its citation with the first record in [the synthetic corpus](data/seed_data.jsonl). Check whether that passage appears in the retrieval results and in the smaller context sent to the model.
+Try a token from `python -m app.dev_token helix alex reader` with the same question. The bundled documents belong to Apex, so the Helix caller should receive no passages. Stop the server with `kill "$SERVER_PID"` before re-ingestion. The embedded index supports a single process.
 
-## Evaluation status
+## Run with Docker Compose
 
-The [recorded verification run](docs/VERIFICATION_STATUS.md) stopped at the first infrastructure check. It does not establish end-to-end correctness. The [evaluation script](eval/run_eval.py) and [design notes](docs/PHASE1_DESIGN.md) provide context for further work.
+Start Ollama on the host and export the same random signing key as in the local demo. The container uses an embedded index and SQLite in a dedicated named volume. Stop any local process already listening on port 8000. The host Ollama endpoint must be reachable from Docker.
 
-## Known limitations
+~~~sh
+docker compose run --rm api python scripts/ingest.py
+docker compose up -d api
+export TOKEN="$(docker compose exec -T api python -m app.dev_token apex alex reader)"
+~~~
+
+Use the same curl command as above. Stop the API before ingesting again. This configuration uses separate storage from older Compose and local runs. Existing data stays in place.
+
+## Migration and document permissions
+
+Anonymous requests now receive HTTP 401. The bundled [seed file](data/seed_data.jsonl) uses the Apex reader grant at ACL version 2. Re-ingest before querying. Only the original version 1 empty seed grants are automatically migrated. For custom JSONL set `RAG_DATA_PATH` to your file. Each record needs a globally unique document ID, an explicit tenant and grant lists.
+
+~~~json
+{"id":"helix-guide","content":"Synthetic example","tenant_id":"helix","classification":"internal","allowed_roles":["reader"],"allowed_users":[],"acl_version":1}
+~~~
+
+Use lower-case identifiers. Increase the ACL version when changing grants or replacing content. An omitted row in an incremental ingest does not revoke access. Revoke with empty grants and a higher version. Back up both stores before changes. Updates across SQLite and Qdrant are not atomic. A version mismatch blocks retrieval until both stores agree.
+
+## Evaluation and limitations
+
+The [version 2 questions](eval/questions_v2.jsonl) use deterministic passage IDs. The test suite checks every answerable reference against the bundled corpus. The [evaluation client](eval/run_eval.py) requires the server to start with `EVAL_MODE=true` and a fresh `RAG_EVAL_TOKEN` issued to an Apex user with both `reader` and `admin` roles. Only that mode allows custom k up to 10 and returns authorized evaluation IDs. Use a trusted local API endpoint. The [historical verification report](docs/VERIFICATION_STATUS.md) describes a separate, incomplete benchmark.
+
+This prototype trusts the local token issuer, vector store and SQLite owner. Use synthetic data. Signing keys belong on the server. The local token utility is for development only. Access tests do not establish answer accuracy or verify that generated citations support the answer.
+
 - Q0 and Q2 dense-only misses (Q0 improves when the company name is removed, Q2 does not)
-- numeric veto is one-directional and passes answers containing no numbers
+- Numeric checks require the reference numbers missing from the question and reject new numbers. The checks do not infer equivalent units.
 - judge prompt was tuned on a small set
 - the corpus is one-fact-per-chunk so the eval is a regression detector, not proof of quality
 - spelled-out numbers are invisible to the numeric check
