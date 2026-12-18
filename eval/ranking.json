@@ -1,0 +1,439 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+  "chunks": 60,
+  "isolation_checks": 70,
+  "metrics": {
+    "answerable": 60,
+    "unanswerable": 10,
+    "unanswerable_with_hits": 10,
+    "recall@1": 0.9167,
+    "recall@3": 0.9167,
+    "recall@5": 0.9667,
+    "recall@10": 1.0,
+    "mrr@10": 0.9328
+  },
+  "median_authorized_search_ms": 3.417,
+  "rows": [
+    {
+      "question": 1,
+      "answerable": true,
+      "hits": 10,
+      "rank": 7
+    },
+    {
+      "question": 2,
+      "answerable": true,
+      "hits": 10,
+      "rank": 4
+    },
+    {
+      "question": 3,
+      "answerable": true,
+      "hits": 10,
+      "rank": 8
+    },
+    {
+      "question": 4,
+      "answerable": true,
+      "hits": 10,
+      "rank": 5
+    },
+    {
+      "question": 5,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 6,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 7,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 8,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 9,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 10,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 11,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 12,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 13,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 14,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 15,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 16,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 17,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 18,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 19,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 20,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 21,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 22,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 23,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 24,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 25,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 26,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 27,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 28,
+      "answerable": true,
+      "hits": 10,
+      "rank": 4
+    },
+    {
+      "question": 29,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 30,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 31,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 32,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 33,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 34,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 35,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 36,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 37,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 38,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 39,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 40,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 41,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 42,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 43,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 44,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 45,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 46,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 47,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 48,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 49,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 50,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 51,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 52,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 53,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 54,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 55,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 56,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 57,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 58,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 59,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 60,
+      "answerable": true,
+      "hits": 10,
+      "rank": 1
+    },
+    {
+      "question": 61,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    },
+    {
+      "question": 62,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    },
+    {
+      "question": 63,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    },
+    {
+      "question": 64,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    },
+    {
+      "question": 65,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    },
+    {
+      "question": 66,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    },
+    {
+      "question": 67,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    },
+    {
+      "question": 68,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    },
+    {
+      "question": 69,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    },
+    {
+      "question": 70,
+      "answerable": false,
+      "hits": 10,
+      "rank": 0
+    }
+  ]
+}

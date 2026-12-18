@@ -82,6 +82,28 @@ Anonymous requests now receive HTTP 401. The bundled [seed file](data/seed_data.
 
 Use lower-case identifiers. Increase the ACL version when changing grants or replacing content. An omitted row in an incremental ingest does not revoke access. Revoke with empty grants and a higher version. Back up both stores before changes. Updates across SQLite and Qdrant are not atomic. A version mismatch blocks retrieval until both stores agree.
 
+## Authorized retrieval benchmark
+
+[Per-question ranks](eval/ranking.json) · [Benchmark code](eval/retrieval.py) · [Measured run](https://github.com/charan22-eng/Permission-Aware-Multi-Tenant-RAG/actions/runs/50345474524)
+
+MiniLM ranked the reference first for **55 of 60** answerable questions. With the service's five-passage context limit, 58 references reached the candidate context. Questions 1 and 3 ranked seventh and eighth respectively (one-based numbering).
+
+| Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR@10 |
+| ---: | ---: | ---: | ---: | ---: |
+| 91.67% | 91.67% | 96.67% | 100% | 0.9328 |
+
+Each answerable question has one labeled passage. Recall counts references in the first k results. Mean reciprocal rank averages 1/rank with zero for misses outside ten. All ten unanswerable questions still returned candidates and are excluded from these ranking metrics. A high similarity rank alone cannot justify answering.
+
+The runner ingests 60 synthetic passages into in-memory Qdrant with a temporary SQLite ACL and audit log. It invokes the same authorized search function used by the API. A second tenant received zero passages across 70 negative controls. Median authorized search took 3.417 ms in this CPU run, including the audit write and excluding encoding, authentication, HTTP and generation. No language model generates answers in this benchmark.
+
+From the repository root with Python 3.11, run the following in a fresh environment. Initial setup downloads the pinned MiniLM model. The workflow also supports a manual rerun with a JSON artifact.
+
+~~~sh
+python -m pip install -r requirements-test.txt sentence-transformers
+python -m eval.retrieval > ranking.json
+python -m pytest app/test_access.py app/test_retrieval.py -q
+~~~
+
 ## Evaluation and limitations
 
 The [version 2 questions](eval/questions_v2.jsonl) use deterministic passage IDs. The test suite checks every answerable reference against the bundled corpus. The [evaluation client](eval/run_eval.py) requires the server to start with `EVAL_MODE=true` and a fresh `RAG_EVAL_TOKEN` issued to an Apex user with both `reader` and `admin` roles. Only that mode allows custom k up to 10 and returns authorized evaluation IDs. Use a trusted local API endpoint. The [historical verification report](docs/VERIFICATION_STATUS.md) describes a separate, incomplete benchmark.

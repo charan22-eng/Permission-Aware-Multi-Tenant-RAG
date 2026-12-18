@@ -17,7 +17,7 @@ jobs:
       - run: python -m pytest app/test_access.py app/test_retrieval.py -q -s
 
   ranking:
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/retrieval-benchmark'
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,6 +36,7 @@ jobs:
         run: |
           python -m eval.retrieval > ranking.json
           jq 'del(.rows)' ranking.json
+          jq -e '.isolation_checks == 70 and .metrics.answerable == 60 and .metrics["recall@5"] >= 0.96 and .metrics["mrr@10"] >= 0.93' ranking.json
       - uses: actions/upload-artifact@v4
         with:
           name: retrieval-results

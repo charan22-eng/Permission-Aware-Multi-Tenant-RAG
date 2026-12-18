@@ -24,3 +24,16 @@ def test_benchmark_uses_temporary_stores(monkeypatch, tmp_path):
     assert result["chunks"] == 60
     assert result["isolation_checks"] == len(result["rows"]) == 70
     assert result["metrics"]["unanswerable"] > 0
+
+
+def test_published_ranks_reproduce_metrics():
+    import json
+    from pathlib import Path
+    from eval.retrieval import REVISION
+
+    report = json.loads(Path("eval/ranking.json").read_text(encoding="utf-8"))
+    assert report["revision"] == REVISION
+    assert [row["question"] for row in report["rows"]] == list(range(1, 71))
+    assert score(report["rows"]) == report["metrics"]
+    assert report["metrics"]["recall@5"] >= .96
+    assert report["metrics"]["mrr@10"] >= .93
