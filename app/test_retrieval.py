@@ -37,3 +37,17 @@ def test_published_ranks_reproduce_metrics():
     assert score(report["rows"]) == report["metrics"]
     assert report["metrics"]["recall@5"] >= .96
     assert report["metrics"]["mrr@10"] >= .93
+
+
+def test_threshold_equality_empty_results_and_wrong_reference():
+    from eval.retrieval import abstention
+
+    rows = [
+        dict(answerable=True, top_score=.5, rank=1),
+        dict(answerable=True, top_score=.6, rank=2),
+        dict(answerable=True, top_score=None, rank=0),
+        dict(answerable=False, top_score=.49, rank=0),
+        dict(answerable=False, top_score=.7, rank=0),
+    ]
+    assert abstention(rows, .5) == dict(threshold=.5, false_refusals=1,
+                                       unanswerable_accepted=1, reference_at_1_retained=1)

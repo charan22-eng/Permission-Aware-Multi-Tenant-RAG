@@ -31,6 +31,19 @@ def score(rows):
     }
 
 
+def abstention(rows, threshold):
+    """Apply a top-score gate before generation, without changing retrieval."""
+    def accepts(row):
+        return row["top_score"] is not None and row["top_score"] >= threshold
+
+    known = [r for r in rows if r["answerable"]]
+    unknown = [r for r in rows if not r["answerable"]]
+    return dict(threshold=threshold,
+                false_refusals=sum(not accepts(r) for r in known),
+                unanswerable_accepted=sum(accepts(r) for r in unknown),
+                reference_at_1_retained=sum(accepts(r) and r["rank"] == 1 for r in known))
+
+
 def benchmark(model):
     if not Path("data/seed_data.jsonl").is_file():
         raise ValueError("Run from the repository root")
@@ -61,8 +74,10 @@ def benchmark(model):
                 raise RuntimeError(f"Tenant isolation failed at question {i}")
             found = [str(hit.id) for hit in results]
             rows.append(dict(question=i, answerable=known, hits=len(found),
+                             top_score=float(results[0].score) if found else None,
                              rank=found.index(expected)+1 if expected in found else 0))
     return dict(chunks=len(ids), isolation_checks=len(rows), metrics=score(rows),
+                abstention=[abstention(rows, t) for t in (.3, .4, .5, .6, .7, .8)],
                 median_authorized_search_ms=round(statistics.median(elapsed), 3), rows=rows)
 
 

@@ -115,3 +115,9 @@ This prototype trusts the local token issuer, vector store and SQLite owner. Use
 - judge prompt was tuned on a small set
 - the corpus is one-fact-per-chunk so the eval is a regression detector, not proof of quality
 - spelled-out numbers are invisible to the numeric check
+
+## When should retrieval abstain?
+
+The ranking job also simulates a pre-generation gate. For each cosine threshold from 0.3 through 0.8, it accepts a query only if the best authorized passage reaches that score. Empty results always abstain. Inspect the `abstention` array in the workflow artifact.
+
+Compare false refusals among 60 answerable questions with accepted requests among 10 unanswerable questions. The retained rank-one count checks how often the first candidate still points to the labeled reference. This measures retrieval behavior only. It cannot establish whether a generated answer would be supported. Validate the operating threshold on independent data before using it in an application.
