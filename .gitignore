@@ -16,3 +16,7 @@ postgres_data/
 # Eval test output logs
 eval/logs/
 sanity_*.txt
+
+# Local working files
+/out_ingest.txt
+/out_migrate.txt
