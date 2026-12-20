@@ -51,3 +51,14 @@ def test_threshold_equality_empty_results_and_wrong_reference():
     ]
     assert abstention(rows, .5) == dict(threshold=.5, false_refusals=1,
                                        unanswerable_accepted=1, reference_at_1_retained=1)
+
+
+def test_published_gate_sweep():
+    import json
+    from pathlib import Path
+    from eval.retrieval import abstention
+
+    report = json.loads(Path("eval/ranking.json").read_text(encoding="utf-8"))
+    assert report["abstention"] == [
+        abstention(report["rows"], t) for t in (.3, .4, .5, .6, .7, .8)
+    ]

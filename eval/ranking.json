@@ -13,426 +13,534 @@
     "recall@10": 1.0,
     "mrr@10": 0.9328
   },
-  "median_authorized_search_ms": 3.417,
+  "abstention": [
+    {
+      "threshold": 0.3,
+      "false_refusals": 0,
+      "unanswerable_accepted": 9,
+      "reference_at_1_retained": 55
+    },
+    {
+      "threshold": 0.4,
+      "false_refusals": 0,
+      "unanswerable_accepted": 7,
+      "reference_at_1_retained": 55
+    },
+    {
+      "threshold": 0.5,
+      "false_refusals": 0,
+      "unanswerable_accepted": 4,
+      "reference_at_1_retained": 55
+    },
+    {
+      "threshold": 0.6,
+      "false_refusals": 2,
+      "unanswerable_accepted": 2,
+      "reference_at_1_retained": 54
+    },
+    {
+      "threshold": 0.7,
+      "false_refusals": 14,
+      "unanswerable_accepted": 1,
+      "reference_at_1_retained": 45
+    },
+    {
+      "threshold": 0.8,
+      "false_refusals": 32,
+      "unanswerable_accepted": 1,
+      "reference_at_1_retained": 28
+    }
+  ],
+  "median_authorized_search_ms": 2.163,
   "rows": [
     {
       "question": 1,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.647239571437237,
       "rank": 7
     },
     {
       "question": 2,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.5696262430345029,
       "rank": 4
     },
     {
       "question": 3,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7043534819371959,
       "rank": 8
     },
     {
       "question": 4,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6197775247503714,
       "rank": 5
     },
     {
       "question": 5,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8553984677873986,
       "rank": 1
     },
     {
       "question": 6,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7308936148681888,
       "rank": 1
     },
     {
       "question": 7,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8461187955527568,
       "rank": 1
     },
     {
       "question": 8,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6805638707342121,
       "rank": 1
     },
     {
       "question": 9,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8199966941297747,
       "rank": 1
     },
     {
       "question": 10,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.875064621411134,
       "rank": 1
     },
     {
       "question": 11,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.765669439995222,
       "rank": 1
     },
     {
       "question": 12,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6591778270633908,
       "rank": 1
     },
     {
       "question": 13,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.9198523458324697,
       "rank": 1
     },
     {
       "question": 14,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6832141367089097,
       "rank": 1
     },
     {
       "question": 15,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.749618314742619,
       "rank": 1
     },
     {
       "question": 16,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.5683545980688299,
       "rank": 1
     },
     {
       "question": 17,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8520241038586571,
       "rank": 1
     },
     {
       "question": 18,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7729347366514634,
       "rank": 1
     },
     {
       "question": 19,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8298070560312641,
       "rank": 1
     },
     {
       "question": 20,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7153895025350528,
       "rank": 1
     },
     {
       "question": 21,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7126353128139942,
       "rank": 1
     },
     {
       "question": 22,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8672810418004109,
       "rank": 1
     },
     {
       "question": 23,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8828554225582381,
       "rank": 1
     },
     {
       "question": 24,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6346593145387872,
       "rank": 1
     },
     {
       "question": 25,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8554739690280299,
       "rank": 1
     },
     {
       "question": 26,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6855857980519598,
       "rank": 1
     },
     {
       "question": 27,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7646395058032951,
       "rank": 1
     },
     {
       "question": 28,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6410357641996343,
       "rank": 4
     },
     {
       "question": 29,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8988500970021535,
       "rank": 1
     },
     {
       "question": 30,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8568788864341261,
       "rank": 1
     },
     {
       "question": 31,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8551433289324107,
       "rank": 1
     },
     {
       "question": 32,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8304877378203429,
       "rank": 1
     },
     {
       "question": 33,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8638676785593494,
       "rank": 1
     },
     {
       "question": 34,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.734670969247352,
       "rank": 1
     },
     {
       "question": 35,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8069225408228076,
       "rank": 1
     },
     {
       "question": 36,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7625838239944154,
       "rank": 1
     },
     {
       "question": 37,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7597941767983799,
       "rank": 1
     },
     {
       "question": 38,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6255665832961548,
       "rank": 1
     },
     {
       "question": 39,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6752955814245255,
       "rank": 1
     },
     {
       "question": 40,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6873324622001953,
       "rank": 1
     },
     {
       "question": 41,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7954721978257899,
       "rank": 1
     },
     {
       "question": 42,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.9082667797108546,
       "rank": 1
     },
     {
       "question": 43,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.731464924598304,
       "rank": 1
     },
     {
       "question": 44,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8398981097994175,
       "rank": 1
     },
     {
       "question": 45,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8368203471913562,
       "rank": 1
     },
     {
       "question": 46,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7744008015054067,
       "rank": 1
     },
     {
       "question": 47,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7370856652107891,
       "rank": 1
     },
     {
       "question": 48,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8853783340753538,
       "rank": 1
     },
     {
       "question": 49,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8684681306896357,
       "rank": 1
     },
     {
       "question": 50,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.723714037201507,
       "rank": 1
     },
     {
       "question": 51,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.9371671891340413,
       "rank": 1
     },
     {
       "question": 52,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8828753029845571,
       "rank": 1
     },
     {
       "question": 53,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8652365839808466,
       "rank": 1
     },
     {
       "question": 54,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.6750295932926941,
       "rank": 1
     },
     {
       "question": 55,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7620028620447272,
       "rank": 1
     },
     {
       "question": 56,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8989481597108802,
       "rank": 1
     },
     {
       "question": 57,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8576466963141809,
       "rank": 1
     },
     {
       "question": 58,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.7116586768591491,
       "rank": 1
     },
     {
       "question": 59,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.9197767991675012,
       "rank": 1
     },
     {
       "question": 60,
       "answerable": true,
       "hits": 10,
+      "top_score": 0.8123182746103066,
       "rank": 1
     },
     {
       "question": 61,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.434400779363023,
       "rank": 0
     },
     {
       "question": 62,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.5621449035773906,
       "rank": 0
     },
     {
       "question": 63,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.35733893729662347,
       "rank": 0
     },
     {
       "question": 64,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.23871568692850464,
       "rank": 0
     },
     {
       "question": 65,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.45428678174758597,
       "rank": 0
     },
     {
       "question": 66,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.696918537720057,
       "rank": 0
     },
     {
       "question": 67,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.43985878157141867,
       "rank": 0
     },
     {
       "question": 68,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.5774801134428522,
       "rank": 0
     },
     {
       "question": 69,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.8028305788163613,
       "rank": 0
     },
     {
       "question": 70,
       "answerable": false,
       "hits": 10,
+      "top_score": 0.3144653275126166,
       "rank": 0
     }
   ]

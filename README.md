@@ -121,3 +121,16 @@ This prototype trusts the local token issuer, vector store and SQLite owner. Use
 The ranking job also simulates a pre-generation gate. For each cosine threshold from 0.3 through 0.8, it accepts a query only if the best authorized passage reaches that score. Empty results always abstain. Inspect the `abstention` array in the workflow artifact.
 
 Compare false refusals among 60 answerable questions with accepted requests among 10 unanswerable questions. The retained rank-one count checks how often the first candidate still points to the labeled reference. This measures retrieval behavior only. It cannot establish whether a generated answer would be supported. Validate the operating threshold on independent data before using it in an application.
+
+[Recorded CPU run](https://github.com/charan22-eng/Permission-Aware-Multi-Tenant-RAG/actions/runs/50678835553) · [Per-question scores](eval/ranking.json)
+
+| Minimum cosine | Answerable rejected / 60 | Unanswerable accepted / 10 | Correct first passages retained / 55 |
+| ---: | ---: | ---: | ---: |
+| 0.30 | 0 | 9 | 55 |
+| 0.40 | 0 | 7 | 55 |
+| 0.50 | 0 | 4 | 55 |
+| 0.60 | 2 | 2 | 54 |
+| 0.70 | 14 | 1 | 45 |
+| 0.80 | 32 | 1 | 28 |
+
+Raising the cutoff from 0.50 to 0.60 blocked two more unanswerable queries and also rejected two answerable ones. At 0.80 one unanswerable query still passed, while 32 answerable questions were rejected. The application’s access checks remain independent of these experimental cutoffs.
