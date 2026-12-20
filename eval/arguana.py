@@ -62,7 +62,8 @@ def evaluate(model, index, docs, queries, gold):
         vectors = model.encode([(docs[k]["title"] + " " + docs[k]["text"]).strip() for k in batch])
         index.upsert("external", points=[
             models.PointStruct(id=start + i, vector=v.tolist(), payload={
-                "document_id": k, "tenant_id": reader.tenant, "allowed_roles": ["reader"],
+                "document_id": k, "text": docs[k]["text"],
+                "tenant_id": reader.tenant, "allowed_roles": ["reader"],
                 "allowed_users": [], "acl_version": 1})
             for i, (k, v) in enumerate(zip(batch, vectors, strict=True))])
     vectors = model.encode([queries[q]["text"] for q in gold])

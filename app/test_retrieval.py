@@ -70,3 +70,20 @@ def test_external_ranking_excludes_query_and_caps_at_ten():
     assert rank("self", "gold", ["self", "gold"]) == 1
     assert rank("absent", "gold", ["other"] * 10 + ["gold"]) == 0
     assert rank("self", "gold", ["other"] * 9 + ["self", "gold"]) == 10
+
+
+def test_external_documents_survive_real_access_checks(monkeypatch, tmp_path):
+    from contextlib import closing
+    from qdrant_client import QdrantClient
+    from eval.arguana import evaluate
+
+    class Batch:
+        def encode(self, texts):
+            return np.ones((len(texts), 384))
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "external.db"))
+    docs = {str(i): {"title": "Sample", "text": str(i)} for i in range(11)}
+    with closing(QdrantClient(":memory:")) as index:
+        report = evaluate(Batch(), index, docs, {"0": docs["0"]}, {"0": "1"})
+    assert report["metrics"]["recall@10"] == 1
+    assert report["isolation_checks"] == 1
