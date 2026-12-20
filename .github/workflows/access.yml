@@ -41,3 +41,30 @@ jobs:
         with:
           name: retrieval-results
           path: ranking.json
+
+  external:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements-test.txt sentence-transformers
+      - name: Retrieve public ArguAna counterarguments
+        env:
+          HF_HUB_DISABLE_XET: "1"
+          OMP_NUM_THREADS: "3"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python -m eval.arguana > external.json
+          jq 'del(.rows)' external.json
+          jq -e '.isolation_checks == 1406 and .metrics.answerable == 1406' external.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-ranking
+          path: external.json

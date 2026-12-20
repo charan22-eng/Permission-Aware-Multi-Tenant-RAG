@@ -62,3 +62,11 @@ def test_published_gate_sweep():
     assert report["abstention"] == [
         abstention(report["rows"], t) for t in (.3, .4, .5, .6, .7, .8)
     ]
+
+
+def test_external_ranking_excludes_query_and_caps_at_ten():
+    from eval.arguana import rank
+
+    assert rank("self", "gold", ["self", "gold"]) == 1
+    assert rank("absent", "gold", ["other"] * 10 + ["gold"]) == 0
+    assert rank("self", "gold", ["other"] * 9 + ["self", "gold"]) == 10
