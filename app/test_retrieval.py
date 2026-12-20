@@ -87,3 +87,17 @@ def test_external_documents_survive_real_access_checks(monkeypatch, tmp_path):
         report = evaluate(Batch(), index, docs, {"0": docs["0"]}, {"0": "1"})
     assert report["metrics"]["recall@10"] == 1
     assert report["isolation_checks"] == 1
+
+
+def test_external_ranks_reproduce_report_without_downloads():
+    import json
+    from pathlib import Path
+    from eval.arguana import SHA256, REVISION
+
+    data = json.loads(Path("eval/arguana-results.json").read_text(encoding="utf-8"))
+    assert data["sha256"] == SHA256 and data["revision"] == REVISION
+    assert len(data["ranks"]) == data["isolation_checks"] == 1406
+    assert data["documents"] == 8674
+    assert all(type(v) is int and 0 <= v <= 10 for v in data["ranks"].values())
+    rows = [dict(answerable=True, rank=v) for v in data["ranks"].values()]
+    assert score(rows) == data["metrics"]

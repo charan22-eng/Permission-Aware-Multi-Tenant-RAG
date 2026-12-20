@@ -104,6 +104,22 @@ python -m eval.retrieval > ranking.json
 python -m pytest app/test_access.py app/test_retrieval.py -q
 ~~~
 
+## External test on counterargument retrieval
+
+On [BEIR ArguAna](https://github.com/beir-cellar/beir), MiniLM put the labeled counterargument in the first five results for **881 of 1,406 queries**. The same queries returned zero documents for a reader from a different tenant across 1,406 checks.
+
+| Documents | Recall@1 | Recall@5 | Recall@10 | MRR@10 |
+| ---: | ---: | ---: | ---: | ---: |
+| 8,674 | 26.17% | 62.66% | 79.09% | 0.4137 |
+
+This test asks for a counterargument. Two passages can discuss the same topic and still take the same side. The synthetic question set above tests a different task with a much smaller candidate pool. Keep the results separate.
+
+- The [runner](eval/arguana.py) verifies the archive checksum, embeds the title and body as one input per document using the pinned model and its default truncation, then applies the service’s Qdrant and SQLite access checks. The access grants are synthetic. This bypasses the application's chunker and generator.
+- It requests 11 results, removes the query document by ID if present and scores the first 10 remaining candidates. Rank zero means no top-ten match. The 5 labels with missing corpus documents remain in the denominator as misses.
+- All labels are positive. The test cannot establish abstention quality, citation faithfulness or field accuracy.
+
+After installing the ranking dependencies, run `python -m eval.arguana > external.json` or dispatch **Retrieval access checks** manually. The [recorded CI run](https://github.com/charan22-eng/Permission-Aware-Multi-Tenant-RAG/actions/runs/50680997199) produces the full JSON. The [compact record](eval/arguana-results.json) keeps query IDs and ranks for offline verification. It contains no document text.
+
 ## Evaluation and limitations
 
 The [version 2 questions](eval/questions_v2.jsonl) use deterministic passage IDs. The test suite checks every answerable reference against the bundled corpus. The [evaluation client](eval/run_eval.py) requires the server to start with `EVAL_MODE=true` and a fresh `RAG_EVAL_TOKEN` issued to an Apex user with both `reader` and `admin` roles. Only that mode allows custom k up to 10 and returns authorized evaluation IDs. Use a trusted local API endpoint. The [historical verification report](docs/VERIFICATION_STATUS.md) describes a separate, incomplete benchmark.
